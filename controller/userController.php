@@ -186,8 +186,9 @@ class userController extends userModel {
         
         echo json_encode($alert);
         exit();
-    }
+    }/*-- Fin controlador --*/
 
+    /*== Controlador para listar usuarios ==*/
     public function list_user_controller(){
         $id_bc = $_SESSION['id_bc'];
         $query = mainModel::ejecutar_consulta_simple("SELECT * FROM usuario WHERE usuario_id != 1 AND usuario_id != $id_bc ORDER BY usuario_nombre ASC");
@@ -250,6 +251,20 @@ class userController extends userModel {
         
         return $table;
 
-    }
+    }/*-- Fin controlador --*/
+
+    /*== Controlador para modificar usuario ==*/
+    public function update_user_controller(){  
+    }// fin controlador
+
+    /*== Controlador para eliminar usuario ==*/
+    public function delete_user_controller(){
+
+    }// fin controlador
+
+    /*== Controlador para mostrar datos de usuario ==*/
+    public function show_user_controller($type, $id){
+    }// fin controlador
+
 }
 

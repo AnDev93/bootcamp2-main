@@ -23,10 +23,10 @@
         $lc = new loginController();
         
         // validar si la sesion ha sido iniciada //
-       /*  if(!isset($_SESSION['token_bc']) || !isset($_SESSION['usuario_bc'])){
+        if(!isset($_SESSION['token_bc']) || !isset($_SESSION['usuario_bc'])){
             $lc->force_log_out_controller();
             exit();
-        } */
+        }
     ?>
     <!-- Page Wrapper -->
         <div id="wrapper">

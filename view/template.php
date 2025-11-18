@@ -21,11 +21,12 @@
 
         require_once "./controller/loginController.php";
         $lc = new loginController();
-
-        if(!isset($_SESSION['token_bc']) || !isset($_SESSION['usuario_bc'])){
+        
+        // validar si la sesion ha sido iniciada //
+       /*  if(!isset($_SESSION['token_bc']) || !isset($_SESSION['usuario_bc'])){
             $lc->force_log_out_controller();
             exit();
-        }
+        } */
     ?>
     <!-- Page Wrapper -->
         <div id="wrapper">

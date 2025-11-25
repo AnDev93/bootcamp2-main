@@ -10,7 +10,6 @@
 	----------*/
 	const APP_NAME="BOOTCAMP2";
 
-
 	/*----------  Idioma - Language
 	Español -> es 
 	----------*/
@@ -26,10 +25,8 @@
 	const APP_COUNTRY="";
 	const APP_ADDRESS="";
 
-
 	/*----------  Marcador de campos obligatorios  ----------*/
 	const APP_FIELD_OBLIGATORY='&nbsp;  &nbsp;';
-
 
 	/*----------  Zona horaria  ----------*/
 	date_default_timezone_set("America/Caracas");

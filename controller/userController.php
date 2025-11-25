@@ -259,6 +259,42 @@ class userController extends userModel {
 
     /*== Controlador para eliminar usuario ==*/
     public function delete_user_controller(){
+        // recibir id del usuario //
+        $id = mainModel::decryption($_POST['id_del']);
+        $id = mainModel::clean_string($id);
+
+        // comprobar si el usuario existe //
+        $check_user = mainModel::ejecutar_consulta_simple("SELECT usuario_id FROM usuario WHERE usuario_id='$id'");
+        if($check_user->rowCount()<=0){
+            $alert = [
+                "Alerta" => "simple",
+                "Titulo" => "Ocurrió un error inesperado",
+                "Texto" => "El usuario que intenta eliminar no existe en el sistema",
+                "Tipo" => "error"
+            ];
+            echo json_encode($alert);
+            exit();
+        }  
+
+        // eliminar usuario // 
+        $delete_user = userModel::delete_user_model($id);
+        if($delete_user->rowCount() == 1){
+            $alert = [
+                "Alerta" => "recargar",
+                "Titulo" => "Usuario eliminado",
+                "Texto" => "El usuario ha sido eliminado del sistema exitosamente",
+                "Tipo" => "success"
+            ];
+        }else{
+            $alert = [
+                "Alerta" => "simple",
+                "Titulo" => "Ocurrió un error inesperado",
+                "Texto" => "No se ha podido eliminar el usuario",
+                "Tipo" => "error"
+            ];
+        }  
+        echo json_encode($alert);
+        exit(); 
 
     }// fin controlador
 

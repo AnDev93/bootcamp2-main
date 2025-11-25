@@ -254,7 +254,151 @@ class userController extends userModel {
     }/*-- Fin controlador --*/
 
     /*== Controlador para modificar usuario ==*/
-    public function update_user_controller(){  
+    public function update_user_controller(){ 
+        // recibir id //
+        $id = mainModel::decryption($_POST['id_up']);
+        $id = mainModel::clean_string($id);
+
+        //Recibir campos via post //
+        $nombre = mainModel::clean_string($_POST['nombre_up']);
+        $usuario = mainModel::clean_string($_POST['usuario_up']);
+        $email = mainModel::clean_string($_POST['email_up']);
+        $telefono = mainModel::clean_string($_POST['telefono_up']);
+        $tipo = mainModel::clean_string($_POST['tipo_up']);
+        $estatus = mainModel::clean_string($_POST['estatus_up']);
+
+        
+
+        /*== comprobar campos vacios ==*/
+        if($nombre=="" || $usuario=="" || $telefono=="" || $tipo=="" || $estatus==""){
+            $alert = [
+                "Alerta" => "simple",
+                "Titulo" => "Ocurrió un error inesperado",
+                "Texto" => "No has llenado todos los campos que son obligatorios",
+                "Tipo" => "error"
+            ];
+            echo json_encode($alert);
+            exit();
+        } 
+        
+        // verificar integridad de los datos //
+
+        if(mainModel::verificar_datos("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{5,50}", $nombre)){
+            $alert = [
+                "Alerta" => "simple",
+                "Titulo" => "Ocurrió un error inesperado",
+                "Texto" => "El Campo Nombre no coincide con el formato solicitado: [a-zA-ZáéíóúÁÉÍÓÚñÑ ]{5,50}",
+                "Tipo" => "error"
+            ];
+            echo json_encode($alert);
+            exit();
+        }
+
+        if(mainModel::verificar_datos("[a-zA-ZñÑ0-9]{5,35}", $usuario)){
+            $alert = [
+                "Alerta" => "simple",
+                "Titulo" => "Ocurrió un error inesperado",
+                "Texto" => "El Campo Usuario no coincide con el formato solicitado: [a-zA-ZñÑ0-9]{5,35}",
+                "Tipo" => "error"
+            ];
+            echo json_encode($alert);
+            exit();
+        }
+
+         /*== Comprobando email ==*/
+        if($email!=""){
+            if(filter_var($email,FILTER_VALIDATE_EMAIL)){
+                $check_email=mainModel::ejecutar_consulta_simple("SELECT usuario_email FROM usuario WHERE usuario_email='$email' AND usuario_id!='$id'");
+                if($check_email->rowCount()>0){
+                    $alert=[
+                        "Alerta"=>"simple",
+                        "Titulo"=>"Ocurrió un error inesperado",
+                        "Texto"=>"El EMAIL ingresado ya se encuentra registrado en el sistema",
+                        "Tipo"=>"error"
+                    ];
+                    echo json_encode($alert);
+                    exit();
+                }
+            }else{
+                $alert=[
+                    "Alerta"=>"simple",
+                    "Titulo"=>"Ocurrió un error inesperado",
+                    "Texto"=>"Ha ingresado un correo no valido",
+                    "Tipo"=>"error"
+                ];
+                echo json_encode($alert);
+                exit();
+            }
+        }
+
+        
+
+        if(mainModel::verificar_datos("[0-9+]{11,15}",$telefono)){
+            $alert=[
+                "Alerta"=>"simple",
+                "Titulo"=>"Ocurrió un error inesperado",
+                "Texto"=>"El Campo Telefono no coincide con el formato solicitado:[0-9+]{11,15}",
+                "Tipo"=>"error"
+            ];
+            echo json_encode($alert);
+            exit();
+        }
+        
+        if($tipo==""){
+            $alert=[
+                "Alerta"=>"simple",
+                "Titulo"=>"Ocurrió un error inesperado",
+                "Texto"=>"Selecione un tipo de usuario",
+                "Tipo"=>"error"
+            ];
+            echo json_encode($alert);
+            exit();
+        }
+
+        if($estatus!=0 && $estatus!=1){
+            $alert=[
+                "Alerta"=>"simple",
+                "Titulo"=>"Ocurrió un error inesperado",
+                "Texto"=>"El estutus del usuario no es valido",
+                "Tipo"=>"error"
+            ];
+            echo json_encode($alert);
+            exit();
+        }
+
+        
+        // preparar datos para enviarlos al modelo //
+        $data_user_up = [
+            "ID" => $id,
+            "Nombre" => $nombre,
+            "Username" => $usuario,
+            "Email" => $email,
+            "Telefono" => $telefono,
+            "Tipo" => $tipo,
+            "Estatus" => $estatus
+        ];
+        
+        // actualizar usuario //
+        $update_user_up = userModel::update_user_model($data_user_up);
+        
+        if($update_user_up->rowCount() == 1){
+            $alert = [
+                "Alerta" => "recargar",
+                "Titulo" => "Usuario actualizado",
+                "Texto" => "Los datos del usuario han sido actualizados exitosamente",
+                "Tipo" => "success"
+            ];
+        }else{
+            $alert = [
+                "Alerta" => "simple",
+                "Titulo" => "Ocurrió un error inesperado",
+                "Texto" => "No se ha podido actualizar los datos del usuario",
+                "Tipo" => "error"
+            ];
+        }       
+
+        echo json_encode($alert);
+        exit();
     }// fin controlador
 
     /*== Controlador para eliminar usuario ==*/
@@ -300,6 +444,30 @@ class userController extends userModel {
 
     /*== Controlador para mostrar datos de usuario ==*/
     public function show_user_controller($type, $id){
+        // limpiar datos //
+        $type = mainModel::clean_string($type);
+        $id = mainModel::decryption($id);
+        $id = mainModel::clean_string($id);
+
+        // comprobar el tipo de consulta //
+        if($type == "Only"){
+            $query = userModel::data_user_model($type, $id);
+            if($query->rowCount() == 1){
+                $data = $query->fetch();
+            }else{
+                $data = false;
+            }
+        }elseif($type == "Count"){
+            $query = userModel::data_user_model($type, $id);
+            $data = $query->rowCount();
+        }elseif($type == "All"){
+            $query = userModel::data_user_model($type, $id);
+            $data = $query->fetchAll();
+        }else{
+            $data = false;
+        }
+
+        return $data;
     }// fin controlador
 
 }

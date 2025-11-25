@@ -2,10 +2,10 @@
     <nav class="mb-4">
         <ul class="nav nav-tabs mb-4">
             <li class="nav-item">
-                <a class="nav-link " href="<?php echo APP_URL; ?>user-type-new/">Registrar usuario</a>
+                <a class="nav-link " href="<?php echo APP_URL; ?>user-new/">Registrar usuario</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link active" href="<?php echo APP_URL; ?>user-type-list/">Lista de usuarios</a>
+                <a class="nav-link active" href="<?php echo APP_URL; ?>user-list/">Lista de usuarios</a>
             </li>
         </ul>
     </nav>
